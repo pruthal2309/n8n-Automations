@@ -1,0 +1,505 @@
+{
+  "name": "Novel Project",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "Option",
+              "field2": "label"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        900,
+        260
+      ],
+      "id": "b02682de-7824-4811-9288-6be725c28ab8",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={\n  \"model\": \"mistralai/devstral-small:free\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"You are a novel writer. Based on the following genre input: {{ $json.Content }}, generate only a clean JSON object without markdown or extra formatting. Follow this structure exactly:\\n{\\n  \\\"title\\\": \\\"...\\\",\\n  \\\"description\\\": \\\"...\\\",\\n  \\\"novelType\\\": \\\"...\\\",\\n  \\\"genre\\\": \\\"...\\\",\\n  \\\"tags\\\": [\\\"...\\\", \\\"...\\\"]\\n}\\n\\nUse this as your novel blueprint:\\n\\nSTORY FOUNDATION\\n- Title: Must be compelling and marketable\\n- Genre Blend: Pure [CATEGORY] or use sub-genres\\n- Target Length: 80,000-100,000 words\\n- Tone & Mood: Defined emotional atmosphere\\n\\nCHARACTER DEVELOPMENT\\n- Protagonist: Complex, with clear arc\\n- Antagonist: Motivated and believable\\n- Supporting Cast: 4-6 unique characters\\n- Relationships: Include conflicts and dynamics\\n- Character Growth: Show transformation\\n\\nPLOT STRUCTURE\\n- Three-act structure with 25-30 chapters\\n- Include cliffhangers and subplots\\n- Balanced pacing and compelling arc\\n\\nWORLD-BUILDING\\n- Time, place, society, politics\\n- Genre-specific rules and realism\\n- Authentic research elements\\n\\nGENRE-SPECIFIC ELEMENTS\\n- Tropes readers expect\\n- Fresh twists\\n- Proper tone and terminology\\n- Conflict types specific to {{ $json.Content }}\\n\\nWRITING CRAFT\\n- Voice: First or third person, consistent\\n- Dialogue: Realistic and distinct\\n- Show, don’t tell\\n- Sensory details and constant tension\\n\\nTHEMES & DEPTH\\n- Central message or moral\\n- Emotional resonance\\n- Social or philosophical insight\\n\\nMARKET APPEAL\\n- Target audience\\n- Comparable titles\\n- Unique selling points\\n- Series potential\\n\\nOnly respond with valid JSON in this format:\\n{\\n  \\\"title\\\": \\\"...\\\",\\n  \\\"description\\\": \\\"...\\\",\\n  \\\"novelType\\\": \\\"...\\\",\\n  \\\"genre\\\": \\\"...\\\",\\n  \\\"tags\\\": [\\\"...\\\", \\\"...\\\"]\\n}\"\n    }\n  ]\n}\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        260
+      ],
+      "id": "71cf0a6f-48f7-4bec-a4e5-92605c686be2",
+      "name": "Generate Setting + Style"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "Content",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1140,
+        520
+      ],
+      "id": "b229707d-011d-4077-a3d8-db8e780a7974",
+      "name": "Convert to File2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c24b551e-fe01-47f3-9c38-8d94095e995b",
+              "name": "Option1",
+              "value": "={{ JSON.parse($json[\"choices\"][0][\"message\"][\"content\"].match(/{[\\s\\S]*}/)[0]).Option1 }}\n\n",
+              "type": "string"
+            },
+            {
+              "id": "480ebcf8-f166-4f98-918a-58edb5bbd369",
+              "name": "Option2",
+              "value": "={{ JSON.parse($json[\"choices\"][0][\"message\"][\"content\"].match(/{[\\s\\S]*}/)[0]).Option2 }}\n",
+              "type": "string"
+            },
+            {
+              "id": "59e63214-98b4-47aa-ab7b-043f4edff25b",
+              "name": "Option3",
+              "value": "={{ JSON.parse($json[\"choices\"][0][\"message\"][\"content\"].match(/{[\\s\\S]*}/)[0]).Option3 }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ],
+      "id": "30ff7ad0-ecc7-4f94-90ef-b74341473469",
+      "name": "Options"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "good-novel-start",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "26fab4ce-65d5-4ee1-96db-1004bb937b03",
+      "name": "Webhook Trigger",
+      "webhookId": "48874157-7dc4-4360-8ffe-2b1f3b7622ac"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={   \"model\": \"mistralai/devstral-small:free\",   \"messages\": [     {       \"role\": \"system\",       \"content\": \"You are a professional fiction assistant. Generate 3 highly original novel story ideas on Idea of {{ $json.body.customIdea }}. Each must have a unique genre, setting, protagonist concept, and a one-sentence hook. Present them clearly as Option 1, 2, and 3. Do NOT summarize. Write in a crisp, imaginative way\\n\\nOnly respond with valid JSON in this format:\\n{\\n  \\\"Option1\\\": \\\"...\\\",\\n  \\\"Option2\\\": \\\"...\\\",\\n  \\\"Option3\\\": \\\"...\\\" \\n}\"     }   ] }\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "6e36ed20-6a68-4db3-83dc-7940e139e49c",
+      "name": "Generate Genre Ideas"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "Genre Name",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "id": "6c35d071-980c-4e6e-b120-dac1b937f75d",
+      "name": "Format Options to CSV"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "E:\\File.csv",
+        "dataPropertyName": "Genre Name",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ],
+      "id": "74929cdd-3460-4cef-9eba-f813cc31ff0c",
+      "name": "Save CSV to Disk"
+    },
+    {
+      "parameters": {
+        "jsCode": "const options = items;\nconst randomIndex = Math.floor(Math.random() * options.length);\nconst selectedOption = options[randomIndex];\n\n// Assign label Option1, Option2, or Option3\nconst label = `Option${randomIndex + 1}`;\n\nreturn [\n  {\n    json: {\n      label: label,\n      ...selectedOption.json\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        240
+      ],
+      "id": "3ea084cd-f21a-4e01-80bb-35e68631e23a",
+      "name": "Random Option Selection"
+    },
+    {
+      "parameters": {
+        "fileSelector": "E:\\\\File.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        240
+      ],
+      "id": "9468848b-bf57-4dd1-81c3-4adfa57223f0",
+      "name": "Load CSV file"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "id": "3be5932d-fb83-44bb-8016-6d72ca32183b",
+      "name": "Parse CSV Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "const csvRaw = $input.first().json;  // Only 1 object\nconst result = [];\n\nfor (const key in csvRaw) {\n  result.push({\n    Option: key.trim(), // Option1, Option2, etc.\n    Content: csvRaw[key]\n  });\n}\n\nreturn result.map(r => ({ json: r }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        240
+      ],
+      "id": "ff82fa5b-ae7c-4e3c-b68a-0caba8a5e676",
+      "name": "Final TItle"
+    },
+    {
+      "parameters": {
+        "jsCode": "const content = $input.first().json.choices[0].message.content; // adjust if needed\nconst clean = content.trim();\n\n// Attempt to parse JSON\ntry {\n  const parsed = JSON.parse(clean);\n  return [{ json: parsed }];\n} catch (err) {\n  // In case it failed because of newlines or extra characters\n  const fixed = clean.replace(/\\\\n/g, \"\").replace(/\\\\\"/g, '\"');\n  const parsed = JSON.parse(fixed);\n  return [{ json: parsed }];\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        260
+      ],
+      "id": "2252fe54-24fa-4bb4-8636-5ecb2b40f351",
+      "name": "trimming"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={\n  \"model\": \"mistralai/devstral-small:free\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"You are a detailed fantasy novel chapter writer. Based on the novel details below:\\n\\nTitle: {{ $json.title }}\\nDescription: {{ $json.description }}\\nNovel Type: {{ $json.novelType }}\\nGenre: {{ $json.genre }}\\nTags: {{ $json.tags.join(', ') }}\\n\\nWrite a complete novel story output in pure HTML format.\\n\\n⚠️ Each chapter must contain at least **1000 words of rich, continuous story narration** — not just summaries.\\n⚠️ Ensure the story is long and engaging, with **Target Length: 80,000-100,000 words\\n- Tone & Mood: Defined emotional atmosphere\\n\\nCHARACTER DEVELOPMENT\\n- Protagonist: Complex, with clear arc\\n- Antagonist: Motivated and believable\\n- Supporting Cast: 4-6 unique characters\\n- Relationships: Include conflicts and dynamics\\n- Character Growth: Show transformation\\n\\nPLOT STRUCTURE\\n- Three-act structure with almost 6 chapters** (more if the story requires).\\n⚠️ Chapters must be clearly linked with strong continuity and character development.\\n\\n✅ Return ONLY a single valid HTML output.\\n✅ Each chapter must be wrapped in:\\n  - `<h2>Chapter X: [Title]</h2>` for the chapter header\\n  - `<div class=\\\"chapter-content\\\">` with multiple `<p>` tags for the chapter body.\\n\\n❌ Do NOT include JSON or markdown.\\n❌ Do NOT use code blocks or wrap output in triple backticks.\\n❌ Do NOT add any text before or after the HTML.\\n\\nBegin from Chapter 1 and continue the full story in proper order, using semantic HTML structure.\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        520
+      ],
+      "id": "b34bc3e6-f283-4e29-a6e7-906f4029c022",
+      "name": "generating Chapter Outline"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get input data from the relevant nodes\nconst conversionData = $('trimming').first().json;\nconst httpData = $('generating Chapter Outline').first().json;\n\n// Safely extract fields\nconst title = conversionData.title || \"Untitled\";\nconst description = conversionData.description || \"No description.\";\nconst genre = conversionData.genre || \"Unknown Genre\";\nconst tags = (conversionData.tags || []).join(', ');\n\n// Extract chapter content from HTTP response (OpenRouter etc.)\nconst chapterContent = httpData.choices?.[0]?.message?.content || \"No chapter content found.\";\n\n// Generate improved HTML for PDF\nconst html = `\n<html>\n<head>\n  <link href=\"https://fonts.googleapis.com/css2?family=Open+Sans&family=Merriweather&display=swap\" rel=\"stylesheet\">\n  <style>\n    body {\n      font-family: 'Open Sans', sans-serif;\n      background: #f8f9fa;\n      color: #2c3e50;\n      padding: 40px;\n      line-height: 1.7;\n      max-width: 800px;\n      margin: auto;\n    }\n\n    h1 {\n      font-family: 'Merriweather', serif;\n      font-size: 36px;\n      margin-bottom: 10px;\n      color: #1a1a1a;\n    }\n\n    h2 {\n      color: #2d3436;\n      font-size: 24px;\n      border-bottom: 2px solid #dfe6e9;\n      padding-bottom: 4px;\n      margin-top: 40px;\n    }\n\n    .meta {\n      font-style: italic;\n      color: #636e72;\n      margin-bottom: 5px;\n      font-size: 14px;\n    }\n\n    p {\n      font-size: 16px;\n      margin-bottom: 15px;\n    }\n\n    .chapter-content p {\n      text-align: justify;\n    }\n\n    .chapter-content::first-letter {\n      font-size: 26px;\n      font-weight: bold;\n      float: left;\n      margin-right: 6px;\n      line-height: 1;\n      color: #e17055;\n    }\n\n    hr {\n      border: none;\n      height: 1px;\n      background-color: #ccc;\n      margin: 30px 0;\n    }\n\n    .page-break {\n      page-break-after: always;\n    }\n  </style>\n</head>\n<body>\n  <h1>${title}</h1>\n  <p class=\"meta\"><strong>Genre:</strong> ${genre}</p>\n  <p class=\"meta\"><strong>Tags:</strong> ${tags}</p>\n\n  <h2>Description</h2>\n  <p>${description}</p>\n\n  <hr>\n\n  <h2>Chapter</h2>\n  <div class=\"chapter-content\">\n    ${chapterContent.replace(/\\n/g, \"<br><br>\")}\n  </div>\n</body>\n</html>\n`;\n\nreturn [{ json: { html } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        520
+      ],
+      "id": "7c15e93f-1246-498b-8fa0-67d7e9333823",
+      "name": "Prepare PDF Payload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.html2pdf.app/v1/generate",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "html",
+              "value": "={{ $json.html }}"
+            },
+            {
+              "name": "apiKey",
+              "value": "gnw8zUvCpKsmcd6Q5WDy93vgyEbz71LKBgDUCZVWq1hYg6EwkkCTgCWtb08t9PFq"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        520
+      ],
+      "id": "d2b36541-112d-47e3-8035-d88320659cc2",
+      "name": "Generate PDF via API"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Generate Setting + Style",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Setting + Style": {
+      "main": [
+        [
+          {
+            "node": "trimming",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File2": {
+      "main": [
+        []
+      ]
+    },
+    "Options": {
+      "main": [
+        [
+          {
+            "node": "Format Options to CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generate Genre Ideas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Genre Ideas": {
+      "main": [
+        [
+          {
+            "node": "Options",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Options to CSV": {
+      "main": [
+        [
+          {
+            "node": "Save CSV to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save CSV to Disk": {
+      "main": [
+        [
+          {
+            "node": "Random Option Selection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Random Option Selection": {
+      "main": [
+        [
+          {
+            "node": "Load CSV file",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Load CSV file": {
+      "main": [
+        [
+          {
+            "node": "Parse CSV Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse CSV Data": {
+      "main": [
+        [
+          {
+            "node": "Final TItle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final TItle": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "trimming": {
+      "main": [
+        [
+          {
+            "node": "generating Chapter Outline",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Convert to File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "generating Chapter Outline": {
+      "main": [
+        [
+          {
+            "node": "Prepare PDF Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare PDF Payload": {
+      "main": [
+        [
+          {
+            "node": "Generate PDF via API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cfb93686-67f9-41bc-bcdc-48115141fe64",
+  "meta": {
+    "instanceId": "b79f7fd1ff8946be9f25b91c30088c493e1127dd5138fa2bc5c6dc9bd7ab6f9e"
+  },
+  "id": "x22seTS0HlFfGFpW",
+  "tags": []
+}

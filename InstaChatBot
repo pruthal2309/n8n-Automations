@@ -1,0 +1,433 @@
+{
+  "name": "InstaChatBot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a28f2814-94c6-4e8c-bc53-0903f29a90b6",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f4475361-4b3e-41e0-b184-aab08c668d08",
+      "name": "Webhook Comments (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        160,
+        200
+      ],
+      "webhookId": "0ea1f63b-3782-4161-a4c7-5d99208498d5"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "6fb198a5-6ace-4a5c-88e5-f11dfdf96678",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        340,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "let body = $json.body;\n\n// If the body is a string (wrapped in triple quotes), parse it\nif (typeof body === 'string') {\n  try {\n    body = JSON.parse(body);\n  } catch (error) {\n    throw new Error(\"Invalid JSON in body: \" + error.message);\n  }\n}\n\nconst entry = body.entry?.[0];\nconst change = entry?.changes?.[0];\nconst value = change?.value;\n\nreturn [{\n  json: {\n    comment_id: value?.id || 'N/A',\n    text: value?.text || 'No Text',\n    sender_id: value?.from?.id || 'Unknown',\n    username: value?.from?.username || 'Unknown',\n    reel_id: value?.media?.id || 'Not Provided',\n    media_type: value?.media?.media_product_type || 'Unknown'\n  }\n}];\n"
+      },
+      "id": "095e5bff-8e63-4d76-bed4-c5c672931c44",
+      "name": "Extract Comment",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        340,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "path": "a28f2814-94c6-4e8c-bc53-0903f29a90b6",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        140,
+        -80
+      ],
+      "id": "00af747b-92e3-4b3f-9c6c-d4b3df70a84e",
+      "name": "Webhook Verification GET",
+      "webhookId": "a28f2814-94c6-4e8c-bc53-0903f29a90b6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "74f86765-d87b-4fc8-9cad-32cafe18f100",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "f2d643fc-db3a-47b6-b682-f4372077e09f",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "aichatbot",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        -80
+      ],
+      "id": "5fc7f752-8740-48d4-b708-93be5c78122e",
+      "name": "If token matches"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('Webhook Verification GET').item.json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        -100
+      ],
+      "id": "b11ff456-3148-460e-8e80-0dc2ebed3c38",
+      "name": "Respond with hub.challenge1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7321cb2e-29b2-4134-a14e-87f9aeec2643",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "=price",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "59a00d2b-d9de-45e4-8b0c-fad894f367f0",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "pp",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "0294aaf3-495f-4195-982d-248fecde715a",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "cost",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        540,
+        280
+      ],
+      "id": "362c3a0c-df01-4781-8723-eebad8782b70",
+      "name": "Check for Price Keyword"
+    },
+    {
+      "parameters": {
+        "fileSelector": "E:\\\\reels.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        740,
+        120
+      ],
+      "id": "8b67ef8a-c637-402b-b7d6-d0f7deab381b",
+      "name": "Read Excel File"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        940,
+        120
+      ],
+      "id": "bd46d987-0dd1-48e4-9d41-56e18aa9d902",
+      "name": "Parse Excel"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "reel_id",
+              "field2": "reel_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1140,
+        280
+      ],
+      "id": "42047b9f-1e3f-440a-8fd4-a0e97dfeffd4",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v17.0/{{ $json.comment_id }}/comments",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer EAAfLEEn19OoBPSZBnqXuwKiedY00q072p82F9bMS1anTkXn1OaX6a966BK62CPD8W9pcejsShMh2YhvNL4JKrZCFzdVZBKxvpzobfZCg7YUPGJwhbTycKz7ZC2iwZBRqLNcYd2EJIDbiZBtndxhtJoqmdyBMDR7lUM4LozkJFZAGiONLiQWGBtRX61BXknPXaxXpDVewastSZA5S827r3n7oi1COZCDvJe1sSwec5E8oA8Ye7jwwZDZD"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "JSON",
+        "body": "={   \"message\": \"The price for your item is ${{$json[\"price\"]}}\" }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        560
+      ],
+      "id": "c55d2153-6396-4650-b205-334093613533",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "content": "## Authenticaion of meta",
+        "height": 220,
+        "width": 740
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        80,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "6ed60aae-1f16-4d33-bd99-72c9d60e1e88",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Extract Comment",
+        "height": 360,
+        "width": 380,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        80,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "225b51ad-c8b9-4742-a9f7-5b5365858edb",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Get Price \n",
+        "height": 360,
+        "width": 800,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "ec9f7ed7-f407-4d4d-9104-c245c2701dd8",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Get Price \n**Reply to Comment**\n",
+        "height": 240,
+        "width": 500,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        580,
+        500
+      ],
+      "typeVersion": 1,
+      "id": "bdfa22c0-427d-431a-852d-79d6c8e5f8c8",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Comments (POST)": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Verification GET": {
+      "main": [
+        [
+          {
+            "node": "If token matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If token matches": {
+      "main": [
+        [
+          {
+            "node": "Respond with hub.challenge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Comment": {
+      "main": [
+        [
+          {
+            "node": "Check for Price Keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for Price Keyword": {
+      "main": [
+        [
+          {
+            "node": "Read Excel File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Excel File": {
+      "main": [
+        [
+          {
+            "node": "Parse Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Excel": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "83e6d957-d9c9-4978-a906-b0f899251ebc",
+  "meta": {
+    "instanceId": "b79f7fd1ff8946be9f25b91c30088c493e1127dd5138fa2bc5c6dc9bd7ab6f9e"
+  },
+  "id": "F4dInIYM2pwEVbXw",
+  "tags": []
+}

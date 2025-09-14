@@ -1,0 +1,706 @@
+{
+  "name": "Blood_Report_Analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1G0ZyRBr-v2OXxm3gV9WQL1kL9yPSWPcgDoEX98KQ7_w/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1G0ZyRBr-v2OXxm3gV9WQL1kL9yPSWPcgDoEX98KQ7_w/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "labels": "={{ $json.labelIds[3] }}",
+            "recievers_address": "={{ $json.to.value[0].address }}",
+            "reciever_name": "={{ $json.to.value[0].name }}",
+            "sender_address": "={{ $json.from.value[0].address }}",
+            "senders_name": "={{ $json.from.value[0].name }}",
+            "Heading": "={{ $json.headers.subject }}",
+            "Body": "={{ $json.subject }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "labels",
+              "displayName": "labels",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sender_address",
+              "displayName": "sender_address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "senders_name",
+              "displayName": "senders_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recievers_address",
+              "displayName": "recievers_address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reciever_name",
+              "displayName": "reciever_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Heading",
+              "displayName": "Heading",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Body",
+              "displayName": "Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a0fe192b-1b84-48d3-8896-c21f0fe26855",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        360,
+        580
+      ],
+      "typeVersion": 4.5,
+      "credentials": {
+        "googleApi": {
+          "id": "JGJ6uMCFu3Rprvak",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.openweathermap.org/data/2.5/weather?q=Ahmedabad,in&appid=e211e33efc7192f7dcdedddbc711ae99&units=metric\n",
+        "options": {}
+      },
+      "id": "7cc21aa3-69bc-40d8-bea2-aee3bc27920c",
+      "name": "Get Weather Data from OpenWeatherMap",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        620,
+        840
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {
+          "dataPropertyAttachmentsPrefixName": "attachment_",
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        580
+      ],
+      "id": "b25a691c-9481-4292-b85f-43e0b0225f81",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "MYI6J5rALUibPXas",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "72eddd61-fd21-4e5b-9a32-998a0c4d1576",
+              "leftValue": "={{ $json.headers.subject }}",
+              "rightValue": "=Report",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "1deec710-281d-4772-9cbf-a501cadbf78b",
+              "leftValue": "={{ $json.headers['content-type'] }}",
+              "rightValue": "multipart/mixed",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        580
+      ],
+      "id": "c8ef5fe9-c722-4028-89aa-a06fa170a8f9",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "content": "## Analyser Agent\n",
+        "height": 260,
+        "width": 420
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        780
+      ],
+      "id": "177f015c-f187-4de6-b0f5-e803b327e2b7",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## PDF to Text Convertor",
+        "height": 260,
+        "width": 380,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        480
+      ],
+      "id": "52de077f-536e-4496-9191-51960f86d147",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Nearby Clinic Suggestion",
+        "height": 260,
+        "width": 420,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        780
+      ],
+      "id": "ee61817c-9e5f-422d-97ce-ebb2df530053",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Find first binary file in the incoming item\nconst item = $input.all()[0];\nconst binary = item.binary || {};\nconst keys = Object.keys(binary);\nif (keys.length === 0) {\n  return []; // no binary\n}\nconst key = keys.find(k => k.toLowerCase().includes('attachment')) || keys[0];\n\nreturn [{\n  json: {\n    fileName: binary[key].fileName || binary[key].fileName || 'attachment',\n    mimeType: binary[key].mimeType || ''\n  },\n  binary: {\n    file: binary[key]\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        560
+      ],
+      "id": "117704c6-0ece-4253-96a9-7b44387e5d3a",
+      "name": "extract fields & attach binary"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ocr.space/parse/image",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "K87679110888957"
+            },
+            {
+              "name": "language",
+              "value": "eng"
+            },
+            {
+              "name": "isOverlayRequired",
+              "value": "false"
+            },
+            {
+              "name": "filetype",
+              "value": "pdf"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file-1",
+              "inputDataFieldName": "file"
+            },
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        560
+      ],
+      "id": "10c22470-4e22-4a1b-b446-bc03ac98adfc",
+      "name": "OCR"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"You are an expert medical assistant with knowledge of clinics, hospitals, and healthcare services worldwide. I will provide you with a pair of geographic coordinates: latitude({{ $json.coord.lat }}) and longitude({{ $json.coord.lon }}). Based on these coordinates, provide a list of the nearest relevant healthcare facilities, including:\\n- Name of the facility\\n- Type (hospital, clinic, urgent care, pharmacy, etc.)\\n- Address\\n- Distance from the provided coordinates\\n- Contact information (phone, website if available)\\nPrioritize facilities that are open, accessible, and reliable. Format your response as a clear, structured JSON. Include at least 5 options if available. Do not return JSON or special characters. Format the output as a professional plain text report, suitable for saving as a .txt file.\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        840,
+        840
+      ],
+      "id": "af5e1723-d32a-433b-9744-1dc08a047229",
+      "name": "Clinic suggestion"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"You are an experienced medical doctor. Analyze the following lab report briefly and clearly.Summarize results in simple terms, Highlight key concerns only, Suggest quick lifestyle tips or home remedies, If needed, mention possible medications (with a note to consult a licensed doctor first),Keep the response short, professional, and easy to act on.  Lab Report: {{ $json.prompt }} , Output Should be Human Readable and Easy language format , don't Include \\n for break line and double astreik ** Symbol and etc.\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        180,
+        840
+      ],
+      "id": "a43de402-1d04-4a66-b1cc-c235a9ca4864",
+      "name": "Analyzer"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        180,
+        1140
+      ],
+      "id": "ee775b89-07dd-4ddb-bf8f-ac433a34537a",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "content": "## Final Output\n",
+        "height": 260,
+        "width": 980,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        1080
+      ],
+      "id": "1b8b0f12-7c03-43c2-8d7b-55404eade4dd",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText =  $input.first().json.ParsedResults[0].ParsedText || \"\";  \n\n// Remove all \\n and trim extra spaces\nconst cleanText = rawText.replace(/\\n/g, \" \").replace(/\\s+/g, \" \").trim();\n\nreturn {\n  json: {\n    prompt: cleanText\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        560
+      ],
+      "id": "aa44cc0c-ded9-447a-95c7-eef415d544be",
+      "name": "parse OCR"
+    },
+    {
+      "parameters": {
+        "content": "## Fetching and Recording",
+        "height": 260,
+        "width": 800,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        480
+      ],
+      "id": "02ab9e5d-a58e-4c86-b56f-8d64bba41958",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      readableContent: $input.first().json.choices[0].message.content\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        380,
+        840
+      ],
+      "id": "ab93b1f7-ddae-460a-ae3f-3a24669ec9ec",
+      "name": "Extract Analysis portion"
+    },
+    {
+      "parameters": {
+        "jsCode": "const merged = $input.first().json;\n\n// Extract fields\nconst analyzer = merged?.choices?.[0]?.message?.content || \"No analyzer output\";\nconst clinic = merged?.readableContent || \"No clinic suggestion\";\n\n// Return a clean object\nreturn [{\n  json: {\n    analyzerResult: clinic,\n    clinicSuggestion : analyzer\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        380,
+        1140
+      ],
+      "id": "e481beec-013a-400a-a0c0-3da9ea1f35a6",
+      "name": "Extract Required Portion "
+    },
+    {
+      "parameters": {
+        "jsCode": "const analyzerResult = $json.analyzerResult || \"\";\nconst clinicSuggestion = $json.clinicSuggestion || \"\";\n\n// Merge both fields\nconst rawText = analyzerResult + \" \" + clinicSuggestion;\n\n// Clean: remove **, newlines, and extra spaces\nconst cleanText = rawText\n  .replace(/\\*\\*/g, \"\")   // remove **\n  .replace(/\\n/g, \" \")    // remove newlines\n  .replace(/\\s+/g, \" \")   // normalize spaces\n  .trim();\n\nreturn {\n  json: {\n    prompt: cleanText\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        1140
+      ],
+      "id": "0eb044ba-ea99-4dc3-a485-102167c0743c",
+      "name": "Formatting"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "body": "={\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"You are an expert medical assistant. Your task is to take the raw lab analysis result and clinic information provided, and generate a professional, well-structured email draft that a automation can send to a patient without modification in Content. The email should:1. Be polite and professional.2. Include the lab analysis results in clear, simple language.3. Mention possible home remedies for the identified issues.4. Suggest nearby clinics/hospitals if further check-up is needed.5. End with a polite note asking for the doctor’s guidance.Ensure the proper email is formatted.{{ $json.prompt }}, output should not Include ([Your Name]  \n[Your Position]  \n[Your Clinic/Organization Name]  \n[Your Contact Information]  \n[Your Clinic/Organization Address]  \n[Your Clinic/Organization Website]) and Use Quotation mark instead of Astreik else don't use anything\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        1140
+      ],
+      "id": "fb108b8e-87a9-49be-bb12-5dbcda4e1c9b",
+      "name": "Generator"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.from.value[0].address }}",
+        "subject": "Blood Test Summary for Guidance",
+        "emailType": "text",
+        "message": "=Hello,\n\nHere is your report analysis and nearby Clinic Suggestions:\n\n{{ $json.choices[0].message.content }}\nStay healthy,\nYour Automation System\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        920,
+        1140
+      ],
+      "id": "502bf3bc-dec6-4a67-9c94-e18fac18d559",
+      "name": "mail Endpoint",
+      "webhookId": "ba6a2448-73c4-48e4-96d9-fbce6e6889fe",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "MYI6J5rALUibPXas",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets": {
+      "main": [
+        []
+      ]
+    },
+    "Get Weather Data from OpenWeatherMap": {
+      "main": [
+        [
+          {
+            "node": "Clinic suggestion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "extract fields & attach binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract fields & attach binary": {
+      "main": [
+        [
+          {
+            "node": "OCR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OCR": {
+      "main": [
+        [
+          {
+            "node": "parse OCR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Extract Analysis portion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clinic suggestion": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Extract Required Portion ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parse OCR": {
+      "main": [
+        [
+          {
+            "node": "Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Analysis portion": {
+      "main": [
+        [
+          {
+            "node": "Get Weather Data from OpenWeatherMap",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Required Portion ": {
+      "main": [
+        [
+          {
+            "node": "Formatting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatting": {
+      "main": [
+        [
+          {
+            "node": "Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generator": {
+      "main": [
+        [
+          {
+            "node": "mail Endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "215c0ab8-0f02-4554-ad5c-36213f4b513a",
+  "meta": {
+    "templateId": "4066",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b79f7fd1ff8946be9f25b91c30088c493e1127dd5138fa2bc5c6dc9bd7ab6f9e"
+  },
+  "id": "5o5U80tHdiGqTO3h",
+  "tags": []
+}
