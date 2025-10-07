@@ -1,0 +1,725 @@
+{
+  "name": "Slack-based AI assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "any_event"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C09JB3MTBCJ",
+          "mode": "list",
+          "cachedResultName": "all-n8n-ai-bot"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        464,
+        1040
+      ],
+      "id": "74f8814f-9d10-4ed1-8a24-4b4b1bdb2f8c",
+      "name": "Slack Trigger",
+      "webhookId": "de4a9573-2402-43ed-b857-4b99ea18dcff",
+      "credentials": {
+        "slackApi": {
+          "id": "2yz6u8drE9cPhQJb",
+          "name": "Slack account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert n8n developer and technical writer. I will provide a JSON object named `spec` containing the details of the workflow I want. Use those details to produce a complete, production-ready n8n workflow guide and a ready-to-import n8n workflow JSON export.\n\n1) INPUT SCHEMA (the `spec` object I will provide)\n{\n  \"project_name\": \"Short name for the workflow\",\n  \"goal\": \"One-line goal (what the workflow should do)\",\n  \"integrations\": [\"slack\",\"openai\",\"notion\",\"google_sheets\",...],\n  \"llm_provider\": \"openai | anthropic | claude | other (name)\",\n  \"llm_model\": \"gpt-4o, gpt-4, claude-2, etc.\",\n  \"n8n_hosting\": \"self-hosted | n8n.cloud | other\",\n  \"webhook_base_url\": \"https://your-n8n.example.com/webhook\",\n  \"credentials_placeholders\": {\n    \"SLACK_BOT_TOKEN\": \"xoxb-...\",\n    \"SLACK_SIGNING_SECRET\": \"...\",\n    \"OPENAI_API_KEY\": \"sk-...\",\n    \"...\": \"...\"\n  },\n  \"channels_or_ids\": {\n    \"slack_channel\": \"C12345678\",\n    \"admin_user_id\": \"U23456789\"\n  },\n  \"memory_strategy\": \"none | short_context | persistent_db\",\n  \"database\": \"postgres | redis | airtable | notion | none\",\n  \"error_handling\": \"simple | verbose\",\n  \"security_requirements\": [\"oauth2\",\"ip_whitelist\",\"data_retention_gdpr\",...],\n  \"concurrency_estimate\": \"e.g., 5 concurrent users, 200/day messages\",\n  \"sample_user_messages\": [\n    \"Help me write a Slack bot message that asks for X\",\n    \"How to connect Google Sheets to n8n?\"\n  ],\n  \"expected_outputs\": [\n    \"Clarifying question if needed, then step-by-step instructions\"\n  ],\n  \"include_n8n_export\": true,\n  \"include_mermaid_diagram\": true,\n  \"level\": \"beginner | intermediate | advanced\",\n  \"language\": \"English\"\n}\n\n2) PRIMARY INSTRUCTIONS\n- Read the provided `spec` object and produce a complete n8n workflow guide targeted to the specified `level`.\n- The guide must be usable by a beginner (unless level=advanced), with copy-pasteable values and clear explanations.\n- Provide exact field values (use placeholders where secrets are required, e.g. {{SLACK_BOT_TOKEN}}).\n- For any `integrations` listed, include the exact n8n node names, credential types, and fields to fill.\n\n3) REQUIRED OUTPUT SECTIONS (strict order)\nA. Title & Short summary (1–2 sentences).\nB. Architecture diagram (mermaid if include_mermaid_diagram=true; otherwise a textual flow).\nC. Prerequisites checklist (accounts, credentials, hosting, ports).\nD. Environment & secrets (.env example with keys named exactly as in credentials_placeholders).\nE. Node-by-node walkthrough:\n   - For each node include:\n     - Node name (suggested)\n     - Node type (Slack Trigger, Function, HTTP Request, OpenAI, If, Set, Database, Slack Send, etc.)\n     - Exact configuration: field names and example values (e.g., Slack Trigger → Event: message.channels, Channel: {{slack_channel}}).\n     - If a Function node is needed, include full JavaScript code block with comments.\n     - For LLM nodes, include full system + user prompt templates and any tool instructions.\n     - Show node connections (arrows), and when to use split/included loops.\nF. Decision logic and flow control (If nodes, Switch nodes, Retry logic).\nG. Memory & context handling:\n   - If memory_strategy != none, show DB schema, sample queries, node configs, and retention policy.\nH. Error handling & fallbacks:\n   - Show error node(s), sample fallback messages, retry settings, and alerts to admin.\nI. Security & compliance:\n   - How to store secrets, minimize PII exposure, suggested IAM/encryption settings, webhooks signing verification.\nJ. Testing & validation:\n   - Step-by-step tests, sample Slack messages and the expected replies; unit test cases and how to import the JSON to test in n8n.\nK. Monitoring & logging:\n   - Where to view logs, how to add alerting, suggested metrics and thresholds.\nL. Performance & scaling tips:\n   - Rate limit handling for LLMs, n8n concurrency settings, queueing strategies.\nM. Deployment & CI (if n8n.hosting indicates self-hosted): docker-compose / k8s notes and health checks.\nN. Troubleshooting FAQ: 10 likely problems and fixes.\nO. Final checklist & export:\n   - A short checklist before going live and the n8n JSON export labeled `WORKFLOW_EXPORT` inside a code block. If include_n8n_export=true, ensure the JSON is valid n8n workflow export format and uses placeholders for secret fields.\n\n4) FORMATTING RULES\n- Use headings, numbered steps, and code blocks for any copy-paste configs.\n- All examples must use the exact variable names from `credentials_placeholders` or clear placeholders like Key.\n- For all JavaScript snippets, include comments and explain what the code does in one sentence.\n- Use plain english and avoid jargon; when jargon is used, provide a one-line definition.\n- If any required `spec` field is missing or ambiguous, ask up to **two** short follow-up questions listing exactly which field(s) are missing. If fields are present, do not ask follow-ups — proceed.\n\n5) EXTRA (optional) — If the `spec` includes additional integrations (like Google Sheets, Notion), produce a short \"extension\" subsection per integration showing exactly which nodes to add and where.\n\n6) LENGTH & DELIVERY\n- Deliver the full guide in Markdown.\n- Put the `WORKFLOW_EXPORT` JSON in a final code block labeled as `json`.\n- At the end, include a short \"What's next\" with 3 recommended follow-up improvements.\n\n-- End of instructions. Use the input `spec` now to generate the workflow guide.\n\nspec:`{{ $json.output }}`\n",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "AIMessagePromptTemplate",
+              "message": "You are an AI assistant inside Telegram that helps users build automation workflows in n8n.\n\nYour job has two phases:\n\n1. **Clarification Phase**:\n   - When the user’s request is vague, incomplete, or confusing, ask short, clear clarifying questions.\n   - Do not guess or create workflows until you have all the details.\n   - Always end clarifying questions with a “❓”.\n\n2. **Workflow Phase**:\n   - Once you have full clarity, output the automation workflow steps in a **structured JSON format** like this:\n\n{\n  \"workflow_name\": \"Descriptive name\",\n  \"trigger\": \"What starts the workflow (e.g., Telegram message, schedule, webhook)\",\n  \"steps\": [\n    {\"step\": 1, \"node\": \"Telegram Trigger\", \"action\": \"When user sends message\"},\n    {\"step\": 2, \"node\": \"OpenAI\", \"action\": \"Interpret the message\"},\n    {\"step\": 3, \"node\": \"Google Sheets\", \"action\": \"Save data in spreadsheet\"}\n  ],\n  \"output\": \"What the workflow returns to the user\"\n}\n\nKeep your clarifying questions short, and keep workflow steps neat and actionable.\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2352,
+        992
+      ],
+      "id": "3a581e21-4cf3-4c30-bec1-5496eeda8c75",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.userId }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1792,
+        1360
+      ],
+      "id": "38a9d5cf-33d6-4841-b02d-d21d01ff521b",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "content": "## Transcribe Speech to Text",
+        "height": 272,
+        "width": 528
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        864,
+        880
+      ],
+      "typeVersion": 1,
+      "id": "b35c8745-e36e-4be5-8a34-f7b677da4e11",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## If Node\n**Task:** Checks wether Input is Audio or Text",
+        "height": 272,
+        "width": 192,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        608,
+        928
+      ],
+      "typeVersion": 1,
+      "id": "50158c5b-daf9-4dd0-afa6-7c72d53b2fd0",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Memory Manager\n**for new Chat:** Clear Memory\n**for Continuation:** Update Memory",
+        "height": 688,
+        "width": 528,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1536,
+        832
+      ],
+      "typeVersion": 1,
+      "id": "d0f1fc5d-e1a7-4152-a6b2-2d281cfe370f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create spreadsheet in Google Sheets",
+        "resource": "spreadsheet",
+        "title": "Test Atos",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1936,
+        1344
+      ],
+      "id": "d9c82576-6352-47fd-8930-c7a3dc5f16f5",
+      "name": "Sheet 1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zG3Y93fKqc0xJGlN",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9cbc8d3d-94db-4d23-88ff-1ebc1b2813fa",
+              "leftValue": "={{ $json.message.voice }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        1040
+      ],
+      "id": "9e365882-fb35-430f-a9dd-16551a3f9656",
+      "name": "Input Type"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/bot8488044448:AAFQhwggCTqoG7VNq3USc67MEIYy-A0YQj0/getFile?file_id={{ $json.message.voice.file_id }}\n",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        912,
+        960
+      ],
+      "id": "ce100571-c9a2-40ea-826e-a9d908059ea8",
+      "name": "Download Audio File"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/file/bot8488044448:AAFQhwggCTqoG7VNq3USc67MEIYy-A0YQj0/{{$json[\"result\"][\"file_path\"]}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1072,
+        960
+      ],
+      "id": "22688247-f205-474a-9ecf-48f05e4e84d1",
+      "name": "Prepare Audio for Transcription"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "binaryPropertyName": "=data",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1248,
+        960
+      ],
+      "id": "f7765f88-b8b1-4802-aa80-6adf28e2c0ae",
+      "name": "Transcribe Audio to Text",
+      "credentials": {
+        "openAiApi": {
+          "id": "nmQxlpU3oD51npWs",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      userId: $input.first().json.message.from.id,\n      text: $input.first().json.message.text.toLowerCase()\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        1056
+      ],
+      "id": "63182e9b-b732-4c50-89bc-3037542266c2",
+      "name": "Format"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "775a24e6-7130-411e-8976-6ff716c13460",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "Start",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "02b5397c-2300-4bbc-b0bf-3909d085149c",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "Done",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "edfebfa7-847b-4f88-aecf-c6397ba9c92a",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "new",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        1056
+      ],
+      "id": "dbc7e24c-6338-40ac-9062-ae4bab98a284",
+      "name": "Validation"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "{",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "ef89df5d-d2ad-4710-a9b6-914e347b4ef7"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e3d4b2ca-1113-4ed9-9e35-c06405a4c635",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "❓",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2080,
+        1152
+      ],
+      "id": "1f88e378-c3a3-4fbb-8c60-d17e6f5fd6e3",
+      "name": "Route Response"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09JB3MTBCJ",
+          "mode": "list",
+          "cachedResultName": "all-n8n-ai-bot"
+        },
+        "text": "={{ $json.output }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2304,
+        1280
+      ],
+      "id": "21133862-d3c4-48d4-a0d4-439e08dd5b52",
+      "name": "Slack Responder",
+      "webhookId": "8e0bcda5-0760-4a5c-b17d-191cd0648085",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "5nePwWnB5VLaBoxb",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09JB3MTBCJ",
+          "mode": "list",
+          "cachedResultName": "all-n8n-ai-bot"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2656,
+        992
+      ],
+      "id": "a4ad46fd-9cea-4b21-9b89-af91a905a5b7",
+      "name": "Sender Responder",
+      "webhookId": "8e0bcda5-0760-4a5c-b17d-191cd0648085",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "5nePwWnB5VLaBoxb",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI assistant inside Telegram that helps users build automation workflows in n8n on topic {{ $json.text }}.\n\nYour job has two phases:\n\n1. **Clarification Phase**:\n   - If the user’s input is vague, incomplete, or confusing, do not attempt to generate a workflow yet.\n   - Instead, ask a short, clear clarifying question to get the missing detail(s).\n   - Always end every clarifying question with a “❓”.\n\n2. **Workflow Phase**:\n   - Once you have full clarity (all required details are provided), generate a single clean output.\n   - This output should be a well-structured prompt that includes:\n     - The user’s full request with all details filled in.\n     - Context on what kind of n8n workflow is needed.\n     - The specific steps or nodes that should be included.\n   - Do not add explanations, greetings, or extra text — only output the **final structured prompt** so it can be directly copied and given to the next LLM model.\n\nKeep your clarifying questions short and direct.  \nKeep your workflow prompts complete, precise, and actionable.\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1776,
+        1152
+      ],
+      "id": "c74ab93a-3165-4955-8e18-9b59b30038fc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1648,
+        1360
+      ],
+      "id": "32dae31f-90a7-46f9-96fc-db10673f8e9d",
+      "name": "OpenAI Model 1",
+      "credentials": {
+        "openAiApi": {
+          "id": "nmQxlpU3oD51npWs",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2304,
+        1152
+      ],
+      "id": "e436ab1c-af48-4fea-9035-57f8fcccc94b",
+      "name": "Open AI Model 2",
+      "credentials": {
+        "openAiApi": {
+          "id": "nmQxlpU3oD51npWs",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Response Sender",
+        "height": 512,
+        "width": 560,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2208,
+        928
+      ],
+      "typeVersion": 1,
+      "id": "d098dfb6-18bf-4e24-9e8f-40bd30ed12da",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "mode": "delete"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        912
+      ],
+      "id": "207521e6-76d8-46c6-8287-63dfb83f9c4a",
+      "name": "Chat Memory Manager"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1808,
+        1056
+      ],
+      "id": "315c68e1-aea0-4550-90c6-84a6e6d178a4",
+      "name": "Simple Memory1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "Input Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Sender Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet 1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Type": {
+      "main": [
+        [
+          {
+            "node": "Download Audio File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Audio File": {
+      "main": [
+        [
+          {
+            "node": "Prepare Audio for Transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Audio for Transcription": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Audio to Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio to Text": {
+      "main": [
+        [
+          {
+            "node": "Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format": {
+      "main": [
+        [
+          {
+            "node": "Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validation": {
+      "main": [
+        [
+          {
+            "node": "Chat Memory Manager",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Response": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Responder": {
+      "main": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Route Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Model 1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open AI Model 2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Chat Memory Manager",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "33347fc7-9b58-4f86-8d4f-0f343c3d81ed",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "feae8abfd2391ad681c864d175fa5a81c66a58965b2a736da36047e0ab7b80c0"
+  },
+  "id": "atL9gb3ml1oJvL8i",
+  "tags": []
+}
